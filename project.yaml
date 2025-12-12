@@ -1,0 +1,27 @@
+metadata:
+  created: '2025-12-11T19:36:55.552000'
+  name: sqlalchemy
+spec:
+  desired_state: online
+  functions:
+  - url: ./src/sql_alchemy.py
+    name: create-an-emplyee-table
+    kind: job
+    image: mlrun/mlrun
+  conda: ''
+  load_source_on_run: false
+  source: db://sqlalchemy
+  workflows:
+  - name: calls-sqlite
+    path: ./src/workflow.py
+  - name: main
+    image: quay.io/mlrun/mlrun-kfp3.11:0.4
+    code: "\nfrom kfp import dsl\nimport mlrun\n\n# Create a Kubeflow Pipelines pipeline\n\
+      @dsl.pipeline(name=\"sqlite-workflow\")\n\n\ndef pipeline():\n    # Run the\
+      \ ingestion function with the new image and params\n    project = mlrun.get_current_project()\n\
+      \    ingest = project.run_function(\n        \"create-an-emplyee-table\",\n\
+      \        name=\"create-an-table\",\n    )\n"
+  owner: xingsheng
+kind: project
+status:
+  state: online
